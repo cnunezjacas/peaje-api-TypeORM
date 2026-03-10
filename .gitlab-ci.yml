@@ -11,6 +11,7 @@ variables:
   NODE_VERSION: "24"
   DOCKER_HOST: "unix:///var/run/docker.sock"
   NPM_REGISTRY: http://nexus.geocuba.cu/repository/npm-group/
+  POSTGRES_DATA_PATH: /home/gitlab-runner/vialidad-peaje/postgres-data
 
 install:
   stage: install
@@ -48,11 +49,25 @@ deploy:
     - docker network create vialidad-net || true
     - docker stop vialidad-db || true
     - docker rm -f vialidad-db || true
-    - docker run -d --restart always --name vialidad-db --network vialidad-net -e POSTGRES_USER=$DB_USERNAME -e POSTGRES_PASSWORD=$DB_PASSWORD -e POSTGRES_DB=$DB_DATABASE postgres:16
+    - docker run -d --restart always --name vialidad-db --network vialidad-net \
+      -e POSTGRES_USER=$DB_USERNAME \
+      -e POSTGRES_PASSWORD=$DB_PASSWORD \
+      -e POSTGRES_DB=$DB_DATABASE \
+      -v $POSTGRES_DATA_PATH:/var/lib/postgresql/data \
+      postgres:16
     - docker stop vialidad-api || true
     - docker rm -f vialidad-api || true
-    - docker run -d --restart always --name vialidad-api --network vialidad-net -e DB_HOST=vialidad-db -e DB_PORT=5432 -e DB_USERNAME=$DB_USERNAME -e DB_PASSWORD=$DB_PASSWORD -e DB_DATABASE=$DB_DATABASE -e JWT_SECRET=$JWT_SECRET -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN -p 3030:3030 $DOCKER_IMAGE_TAG
+    - docker run -d --restart always --name vialidad-api --network vialidad-net \
+      -e DB_HOST=vialidad-db \
+      -e DB_PORT=5432 \
+      -e DB_USERNAME=$DB_USERNAME \
+      -e DB_PASSWORD=$DB_PASSWORD \
+      -e DB_DATABASE=$DB_DATABASE \
+      -e JWT_SECRET=$JWT_SECRET \
+      -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN \
+      -p 3030:3030 \
+      $DOCKER_IMAGE_TAG
     - until docker exec vialidad-db pg_isready -U $DB_USERNAME -d $DB_DATABASE -h localhost; do echo "Esperando a que Postgres esté listo..."; sleep 5; done
-    - docker cp dump.sql vialidad-db:/dump.sql
-    - docker exec -u postgres vialidad-db psql -U $DB_USERNAME -d $DB_DATABASE -f /dump.sql
+    # Cargar dump.sql solo si la base está vacía
+    - if [ ! -f "$POSTGRES_DATA_PATH/PG_VERSION" ]; then docker cp dump.sql vialidad-db:/dump.sql && docker exec -u postgres vialidad-db psql -U $DB_USERNAME -d $DB_DATABASE -f /dump.sql; fi
     - docker exec vialidad-api npm run migration:run
