@@ -54,6 +54,8 @@ deploy:
     - docker rm -f vialidad-api || true
     - docker run -d --restart always --name vialidad-api --network vialidad-net -e DB_HOST=vialidad-db -e DB_PORT=5432 -e DB_USERNAME=$DB_USERNAME -e DB_PASSWORD=$DB_PASSWORD -e DB_DATABASE=$DB_DATABASE -e JWT_SECRET=$JWT_SECRET -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN -p 3030:3030 $DOCKER_IMAGE_TAG
     - until docker exec vialidad-db pg_isready -U $DB_USERNAME -d $DB_DATABASE -h localhost; do echo "Esperando a que Postgres esté listo..."; sleep 5; done
-    - if [ ! -f "$POSTGRES_DATA_PATH/PG_VERSION" ]; then docker cp dump.sql vialidad-db:/dump.sql && docker exec -u postgres vialidad-db psql -U $DB_USERNAME -d $DB_DATABASE -f /dump.sql; fi
+    # Ejecutar dump si la tabla users no existe
+    - if ! docker exec -u postgres vialidad-db psql -U $DB_USERNAME -d $DB_DATABASE -c "SELECT 1 FROM information_schema.tables WHERE table_name='users';" | grep -q 1; then docker cp dump.sql vialidad-db:/dump.sql && docker exec -u postgres vialidad-db psql -U $DB_USERNAME -d $DB_DATABASE -f /dump.sql; fi
     - docker exec vialidad-api npm run migration:run
+
 
