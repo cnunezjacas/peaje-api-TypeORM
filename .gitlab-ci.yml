@@ -47,17 +47,23 @@ deploy:
     - echo "Desplegando API + DB en staging (modo dev)..."
     # Crear red interna para los contenedores
     - docker network create vialidad-net || true
-    # Levantar Postgres 16 (solo accesible por la red interna)
+    # Levantar Postgres 16
     - docker stop vialidad-db || true
     - docker rm -f vialidad-db || true
-    - docker run -d --restart always --name vialidad-db --network vialidad-net -e POSTGRES_USER=$DB_USERNAME -e POSTGRES_PASSWORD=$DB_PASSWORD -e POSTGRES_DB=$DB_DATABASE postgres:16
-    # Levantar API NestJS en modo dev (exponiendo solo el puerto 3030 al host)
+    - docker run -d --restart always --name vialidad-db --network vialidad-net \
+      -e POSTGRES_USER=$DB_USERNAME \
+      -e POSTGRES_PASSWORD=$DB_PASSWORD \
+      -e POSTGRES_DB=$DB_DATABASE \
+      postgres:16
+    # Levantar API NestJS
     - docker stop vialidad-api || true
     - docker rm -f vialidad-api || true
     - docker run -d --restart always --name vialidad-api --network vialidad-net -e DB_HOST=vialidad-db -e DB_PORT=5432 -e DB_USERNAME=$DB_USERNAME -e DB_PASSWORD=$DB_PASSWORD -e DB_DATABASE=$DB_DATABASE -e JWT_SECRET=$JWT_SECRET -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN -p 3030:3030 $DOCKER_IMAGE_TAG
-    # Esperar dinámicamente a que Postgres esté listo
+
+    # Esperar a que Postgres esté listo
     - until docker exec vialidad-db pg_isready -U $DB_USERNAME -d $DB_DATABASE -h localhost; do echo "Esperando a que Postgres esté listo..."; sleep 5; done
-    # Cargar el dump.sql en la base
-    - docker cp vialidad_peaje.sql vialidad-db:/vialidad_peaje.sql
-    # Ejecutar migraciones automáticamente
+    # Cargar dump.sql en la base
+    - docker cp dump.sql vialidad-db:/dump.sql
+    - docker exec -u postgres vialidad-db psql -U $DB_USERNAME -d $DB_DATABASE -f /dump.sql
+    # Ejecutar migraciones
     - docker exec vialidad-api npm run migration:run
