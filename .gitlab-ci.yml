@@ -1,44 +1,3 @@
-stages:
-  - install
-  - build
-  - push
-  - deploy
-
-variables:
-  NEXUS_REGISTRY: nexus.geocuba.cu/docker-registry
-  DOCKER_IMAGE: $NEXUS_REGISTRY/vialidad-api:latest
-  DOCKER_IMAGE_TAG: $NEXUS_REGISTRY/vialidad-api:$CI_COMMIT_SHA
-  NODE_VERSION: "24"
-  DOCKER_HOST: "unix:///var/run/docker.sock"
-  NPM_REGISTRY: http://nexus.geocuba.cu/repository/npm-group/
-
-install:
-  stage: install
-  image: node:24-alpine
-  script:
-    - npm config set registry $NPM_REGISTRY
-    - npm install
-  tags:
-    - staging-docker
-
-build:
-  stage: build
-  script:
-    - docker build -t $DOCKER_IMAGE_TAG -f Dockerfile .
-  tags:
-    - staging-docker
-
-push:
-  stage: push
-  before_script:
-    - echo "$NEXUS_PASS" | docker login nexus.geocuba.cu -u "$NEXUS_USER" --password-stdin
-  script:
-    - docker push $DOCKER_IMAGE_TAG
-    - docker tag $DOCKER_IMAGE_TAG $DOCKER_IMAGE
-    - docker push $DOCKER_IMAGE
-  tags:
-    - staging-docker
-
 deploy:
   stage: deploy
   tags:
@@ -50,25 +9,23 @@ deploy:
     # Levantar Postgres 16 (solo accesible por la red interna)
     - docker stop vialidad-db || true
     - docker rm -f vialidad-db || true
-    - docker run -d --restart always --name vialidad-db \
-        --network vialidad-net \
-        -e POSTGRES_USER=$DB_USERNAME \
-        -e POSTGRES_PASSWORD=$DB_PASSWORD \
-        -e POSTGRES_DB=$DB_DATABASE \
-        postgres:16
+    - docker run -d --restart always --name vialidad-db --network vialidad-net \
+      -e POSTGRES_USER=$DB_USERNAME \
+      -e POSTGRES_PASSWORD=$DB_PASSWORD \
+      -e POSTGRES_DB=$DB_DATABASE \
+      postgres:16
     # Levantar API NestJS en modo dev (exponiendo solo el puerto 3030 al host)
     - docker stop vialidad-api || true
     - docker rm -f vialidad-api || true
-    - docker run -d --restart always --name vialidad-api \
-        --network vialidad-net \
-        -e DB_HOST=vialidad-db \
-        -e DB_PORT=5432 \
-        -e DB_USERNAME=$DB_USERNAME \
-        -e DB_PASSWORD=$DB_PASSWORD \
-        -e DB_DATABASE=$DB_DATABASE \
-        -e JWT_SECRET=$JWT_SECRET \
-        -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN \
-        -p 3030:3030 \
-        $DOCKER_IMAGE_TAG
+    - docker run -d --restart always --name vialidad-api --network vialidad-net \
+      -e DB_HOST=vialidad-db \
+      -e DB_PORT=5432 \
+      -e DB_USERNAME=$DB_USERNAME \
+      -e DB_PASSWORD=$DB_PASSWORD \
+      -e DB_DATABASE=$DB_DATABASE \
+      -e JWT_SECRET=$JWT_SECRET \
+      -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN \
+      -p 3030:3030 \
+      $DOCKER_IMAGE_TAG
     # Ejecutar migraciones automáticamente
     - docker exec vialidad-api npm run migration:run
