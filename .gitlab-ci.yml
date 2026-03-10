@@ -45,19 +45,22 @@ deploy:
     - staging-shell
   script:
     - echo "Desplegando API + DB en staging (modo dev)..."
-    # Levantar Postgres 16
+    # Crear red interna para los contenedores
+    - docker network create vialidad-net || true
+    # Levantar Postgres 16 (solo accesible por la red interna)
     - docker stop vialidad-db || true
     - docker rm -f vialidad-db || true
     - docker run -d --restart always --name vialidad-db \
+        --network vialidad-net \
         -e POSTGRES_USER=$DB_USERNAME \
         -e POSTGRES_PASSWORD=$DB_PASSWORD \
         -e POSTGRES_DB=$DB_DATABASE \
-        -p 5432:5432 \
         postgres:16
-    # Levantar API NestJS en modo dev
+    # Levantar API NestJS en modo dev (exponiendo solo el puerto 3030 al host)
     - docker stop vialidad-api || true
     - docker rm -f vialidad-api || true
     - docker run -d --restart always --name vialidad-api \
+        --network vialidad-net \
         -e DB_HOST=vialidad-db \
         -e DB_PORT=5432 \
         -e DB_USERNAME=$DB_USERNAME \
@@ -65,5 +68,7 @@ deploy:
         -e DB_DATABASE=$DB_DATABASE \
         -e JWT_SECRET=$JWT_SECRET \
         -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN \
-        -p 8030:8030 \
+        -p 3030:3030 \
         $DOCKER_IMAGE_TAG
+    # Ejecutar migraciones automáticamente
+    - docker exec vialidad-api npm run migration:run
