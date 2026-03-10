@@ -58,6 +58,6 @@ deploy:
     # Esperar dinámicamente a que Postgres esté listo
     - until docker exec vialidad-db pg_isready -U $DB_USERNAME -d $DB_DATABASE -h localhost; do echo "Esperando a que Postgres esté listo..."; sleep 5; done
     # Cargar el dump.sql en la base
-    - docker cp dump.sql vialidad-db:/vialidad_peaje.sql
+    - docker cp vialidad_peaje.sql vialidad-db:/vialidad_peaje.sql
     # Ejecutar migraciones automáticamente
     - docker exec vialidad-api npm run migration:run
