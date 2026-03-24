@@ -8,8 +8,10 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { UsersService } from './services/users.service';
 import { User } from './entities/user.entity';
+import { OAuthModule } from './oauth/oauth.module';
 
 @Module({
   imports: [
@@ -26,8 +28,15 @@ import { User } from './entities/user.entity';
       }),
       inject: [ConfigService],
     }),
+    OAuthModule,
   ],
-  providers: [AuthService, UsersService, LocalStrategy, JwtStrategy],
+  providers: [
+    AuthService,
+    UsersService,
+    LocalStrategy,
+    JwtStrategy,
+    JwtRefreshStrategy,
+  ],
   controllers: [AuthController, UsersController],
   exports: [AuthService, UsersService, TypeOrmModule],
 })
