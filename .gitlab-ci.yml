@@ -75,5 +75,3 @@ deploy:
       -e OAUTH_ACCESS_TOKEN_EXPIRES_IN=$OAUTH_ACCESS_TOKEN_EXPIRES_IN
       -e OAUTH_REFRESH_TOKEN_EXPIRES_IN=$OAUTH_REFRESH_TOKEN_EXPIRES_IN
       -p 3030:3030 $DOCKER_IMAGE_TAG
-    #- docker exec vialidad-api npm run migration:run
-
