@@ -55,7 +55,7 @@ push:
 
 deploy:
   stage: deploy
-    tags:
+  tags:
     - staging-shell
   script:
     - echo "Desplegando API en staging..."
