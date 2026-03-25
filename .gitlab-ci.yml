@@ -40,16 +40,38 @@ push:
   tags:
     - staging-docker
 
+#deploy:
+#  stage: deploy
+#  tags:
+#    - staging-shell
+#  script:
+#    - echo "Desplegando API + DB en staging (modo dev)..."
+#    - docker network create vialidad-net || true
+#    - docker stop vialidad-api || true
+#    - docker rm -f vialidad-api || true
+#    - docker run -d --restart always --name vialidad-api --network vialidad-net -e DB_HOST=10.11.0.164 -e DB_PORT=5432 -e DB_USERNAME=$DB_USERNAME -e DB_PASSWORD=$DB_PASSWORD -e DB_DATABASE=$DB_DATABASE -e JWT_SECRET=$JWT_SECRET -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN -p 3030:3030 $DOCKER_IMAGE_TAG
+    # 👇 ejecutar migraciones dentro del contenedor
+    #- docker exec vialidad-api npm run migration:run
+
 deploy:
   stage: deploy
-  tags:
+    tags:
     - staging-shell
   script:
-    - echo "Desplegando API + DB en staging (modo dev)..."
+    - echo "Desplegando API en staging..."
     - docker network create vialidad-net || true
     - docker stop vialidad-api || true
     - docker rm -f vialidad-api || true
-    - docker run -d --restart always --name vialidad-api --network vialidad-net -e DB_HOST=10.11.0.164 -e DB_PORT=5432 -e DB_USERNAME=$DB_USERNAME -e DB_PASSWORD=$DB_PASSWORD -e DB_DATABASE=$DB_DATABASE -e JWT_SECRET=$JWT_SECRET -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN -p 3030:3030 $DOCKER_IMAGE_TAG
-    # 👇 ejecutar migraciones dentro del contenedor
-    - docker exec vialidad-api npm run migration:run
-
+    - docker run -d --restart always --name vialidad-api --network vialidad-net \
+        -e DB_HOST=$DB_HOST \
+        -e DB_PORT=$DB_PORT \
+        -e DB_USERNAME=$DB_USERNAME \
+        -e DB_PASSWORD=$DB_PASSWORD \
+        -e DB_DATABASE=$DB_DATABASE \
+        -e JWT_SECRET=$JWT_SECRET \
+        -e JWT_EXPIRES_IN=$JWT_EXPIRES_IN \
+        -e JWT_REFRESH_EXPIRES_IN=$JWT_REFRESH_EXPIRES_IN \
+        -e OAUTH_ACCESS_TOKEN_EXPIRES_IN=$OAUTH_ACCESS_TOKEN_EXPIRES_IN \
+        -e OAUTH_REFRESH_TOKEN_EXPIRES_IN=$OAUTH_REFRESH_TOKEN_EXPIRES_IN \
+        -p 3030:3030 $DOCKER_IMAGE_TAG
+    #- docker exec vialidad-api npm run migration:run
