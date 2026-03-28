@@ -14,7 +14,7 @@ async function bootstrap() {
     }),
   );
 
-  // app.enableCors();
+  app.enableCors();
 
   const config = new DocumentBuilder()
     .setTitle('Vialidad Peaje API')
