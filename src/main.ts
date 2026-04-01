@@ -15,6 +15,12 @@ async function bootstrap() {
   );
 
   // app.enableCors();
+  app.enableCors({
+    origin: 'https://peaje.geocuba.cu',
+    methods: ['GET','POST','PUT','DELETE','OPTIONS'],
+    allowedHeaders: ['Content-Type','Authorization']
+  });
+  
 
   const config = new DocumentBuilder()
     .setTitle('Vialidad Peaje API')
