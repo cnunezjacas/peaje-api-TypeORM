@@ -8,8 +8,10 @@ import {
   Delete,
   ParseUUIDPipe,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { ClienteService } from '../services/cliente.service';
 import {
   CreateClienteDto,
@@ -18,6 +20,7 @@ import {
 } from '../dtos/cliente.dto';
 
 @ApiTags('clientes')
+@UseGuards(JwtAuthGuard)
 @Controller('clientes')
 export class ClienteController {
   constructor(private readonly clienteService: ClienteService) {}

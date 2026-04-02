@@ -8,12 +8,15 @@ import {
   Delete,
   ParseUUIDPipe,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { TerminalService } from '../services/terminal.service';
 import { CreateTerminalDto, UpdateTerminalDto } from '../dtos/terminal.dto';
 
 @ApiTags('terminales')
+@UseGuards(JwtAuthGuard)
 @Controller('terminales')
 export class TerminalController {
   constructor(private readonly terminalService: TerminalService) {}

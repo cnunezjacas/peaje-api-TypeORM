@@ -60,7 +60,9 @@ export class OAuthController {
   }
 
   private makeResponse(res: Response): OAuth2Server.Response {
-    return new OAuth2Server.Response(res as unknown as ConstructorParameters<typeof OAuth2Server.Response>[0]);
+    return new OAuth2Server.Response(
+      res as unknown as ConstructorParameters<typeof OAuth2Server.Response>[0],
+    );
   }
 
   // ─── POST /oauth/token ────────────────────────────────────────────────────
@@ -113,8 +115,7 @@ export class OAuthController {
     try {
       const code = await this.server.authorize(oauthReq, oauthRes, {
         authenticateHandler: {
-          handle: (_req: unknown, _res: unknown) =>
-            Promise.resolve(oauthUser),
+          handle: (_req: unknown, _res: unknown) => Promise.resolve(oauthUser),
         },
         authorizationCodeLifetime: 300, // 5 minutes
       });

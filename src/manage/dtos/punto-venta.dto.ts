@@ -43,7 +43,10 @@ export class CreatePuntoVentaDto {
 export class UpdatePuntoVentaDto extends PartialType(CreatePuntoVentaDto) {}
 
 export class QueryPuntoVentaDto {
-  @ApiPropertyOptional({ description: 'Número de página (inicia en 1)', default: 1 })
+  @ApiPropertyOptional({
+    description: 'Número de página (inicia en 1)',
+    default: 1,
+  })
   @Type(() => Number)
   @IsInt()
   @IsPositive()

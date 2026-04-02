@@ -7,12 +7,15 @@ import {
   Param,
   Delete,
   ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PeajeService } from '../services/peaje.service';
 import { CreatePeajeDto, UpdatePeajeDto } from '../dtos/peaje.dto';
 
 @ApiTags('peajes')
+@UseGuards(JwtAuthGuard)
 @Controller('peajes')
 export class PeajeController {
   constructor(private readonly peajeService: PeajeService) {}

@@ -7,6 +7,7 @@ import { OAuthModelService } from '../oauth/oauth-model.service';
 export interface OAuthBearerUser {
   tokenId: string;
   clientId: string;
+  clientDbId?: string;
   userId: string | null;
   username: string | null;
   scope: string[];
@@ -57,7 +58,7 @@ export class OAuthBearerStrategy extends PassportStrategy(
         ? String(tokenData.scope).split(' ')
         : [];
 
-    const client = tokenData.client as { id?: string };
+    const client = tokenData.client as { id?: string; dbId?: string };
     const user = tokenData.user as {
       id?: string;
       username?: string;
@@ -67,6 +68,7 @@ export class OAuthBearerStrategy extends PassportStrategy(
       tokenId: token,
       accessToken: token,
       clientId: client.id ?? '',
+      clientDbId: client.dbId,
       userId: user.id ?? null,
       username: user.username ?? null,
       scope,

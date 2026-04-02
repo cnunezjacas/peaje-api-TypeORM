@@ -84,7 +84,9 @@ export class OAuthModelService
       refreshTokenExpiresAt: token.refreshTokenExpiresAt ?? undefined,
       scope: scopeStr,
       clientId: dbClient.id,
-      userId: (user as OAuthUser).id ?? undefined,
+      userId: (user as OAuthUser & { isClientOnly?: boolean }).isClientOnly
+        ? undefined
+        : ((user as OAuthUser).id ?? undefined),
     });
     await this.tokensRepo.save(dbToken);
 
@@ -120,15 +122,16 @@ export class OAuthModelService
       accessToken: token.accessToken,
       accessTokenExpiresAt: token.accessTokenExpiresAt,
       scope: token.scope ? [token.scope] : undefined,
-      client: { id: client.clientId, grants: client.grants },
+      client: {
+        id: client.clientId,
+        dbId: client.id,
+        grants: client.grants,
+      } as unknown as OAuth2Server.Client,
       user,
     };
   }
 
-  verifyScope(
-    token: OAuth2Server.Token,
-    scope: string[],
-  ): Promise<boolean> {
+  verifyScope(token: OAuth2Server.Token, scope: string[]): Promise<boolean> {
     if (!token.scope) return Promise.resolve(false);
     const tokenScopes = Array.isArray(token.scope)
       ? token.scope
@@ -230,7 +233,7 @@ export class OAuthModelService
     }
 
     return {
-      refreshToken: token.refreshToken!,
+      refreshToken: token.refreshToken,
       refreshTokenExpiresAt: token.refreshTokenExpiresAt ?? undefined,
       scope: token.scope ? [token.scope] : undefined,
       client: { id: client.clientId, grants: client.grants },
@@ -270,7 +273,11 @@ export class OAuthModelService
   getUserFromClient(
     client: OAuth2Server.Client,
   ): Promise<OAuth2Server.User | OAuth2Server.Falsey> {
-    return Promise.resolve({ id: client.id, username: client.id });
+    return Promise.resolve({
+      id: client.id,
+      username: client.id,
+      isClientOnly: true,
+    });
   }
 
   async validateScope(
