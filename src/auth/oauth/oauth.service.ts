@@ -50,13 +50,15 @@ export class OAuthService {
 
   async listClients(): Promise<Omit<OAuthClientPublic, 'clientSecret'>[]> {
     const clients = await this.clientsRepo.find();
-    return clients.map(({ id, clientId, name, redirectUris, grants, scopes }) => ({
-      id,
-      clientId,
-      name,
-      redirectUris,
-      grants,
-      scopes,
-    }));
+    return clients.map(
+      ({ id, clientId, name, redirectUris, grants, scopes }) => ({
+        id,
+        clientId,
+        name,
+        redirectUris,
+        grants,
+        scopes,
+      }),
+    );
   }
 }

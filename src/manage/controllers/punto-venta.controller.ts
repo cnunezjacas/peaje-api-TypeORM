@@ -8,8 +8,10 @@ import {
   Delete,
   ParseUUIDPipe,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PuntoVentaService } from '../services/punto-venta.service';
 import {
   CreatePuntoVentaDto,
@@ -18,6 +20,7 @@ import {
 } from '../dtos/punto-venta.dto';
 
 @ApiTags('puntos-venta')
+@UseGuards(JwtAuthGuard)
 @Controller('puntos-venta')
 export class PuntoVentaController {
   constructor(private readonly puntoVentaService: PuntoVentaService) {}
