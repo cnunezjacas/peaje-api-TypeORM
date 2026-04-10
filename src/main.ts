@@ -15,7 +15,7 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    origin: ['https://peaje.geocuba.cu', 'http://localhost:9000'],
+    origin: ['https://peaje.andariego.cu', 'http://localhost:9000'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
