@@ -1,6 +1,7 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { MUNICIPIO, PROVINCIA } from '../enums/dpa.enum';
 import { PuntoVenta } from './punto-venta.entity';
+import { Operador } from './operador.entity';
 
 @Entity('peajes')
 export class Peaje {
@@ -63,4 +64,7 @@ export class Peaje {
 
   @OneToMany(() => PuntoVenta, (puntoVenta) => puntoVenta.peaje)
   puntosVenta: PuntoVenta[];
+
+  @OneToMany(() => Operador, (operador) => operador.peaje)
+  operadores: Operador[];
 }
