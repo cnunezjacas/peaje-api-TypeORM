@@ -7,6 +7,7 @@ import { Cliente } from './entities/cliente.entity';
 import { OperacionesPago } from './entities/operaciones-pago.entity';
 import { Operador } from './entities/operador.entity';
 import { Proveedor } from './entities/proveedor.entity';
+import { Area } from './entities/area.entity';
 import { PeajeService } from './services/peaje.service';
 import { PuntoVentaService } from './services/punto-venta.service';
 import { TerminalService } from './services/terminal.service';
@@ -19,8 +20,10 @@ import { ClienteController } from './controllers/cliente.controller';
 import { OperacionesPagoController } from './controllers/operaciones-pago.controller';
 import { OperadorController } from './controllers/operador.controller';
 import { ProveedorController } from './controllers/proveedor.controller';
+import { AreaController } from './controllers/area.controller';
 import { OperadorService } from './services/operador.service';
 import { ProveedorService } from './services/proveedor.service';
+import { AreaService } from './services/area.service';
 
 @Module({
   imports: [
@@ -32,6 +35,7 @@ import { ProveedorService } from './services/proveedor.service';
       OperacionesPago,
       Operador,
       Proveedor,
+      Area,
     ]),
   ],
   controllers: [
@@ -42,6 +46,7 @@ import { ProveedorService } from './services/proveedor.service';
     OperacionesPagoController,
     OperadorController,
     ProveedorController,
+    AreaController,
   ],
   providers: [
     PeajeService,
@@ -51,6 +56,7 @@ import { ProveedorService } from './services/proveedor.service';
     OperacionesPagoService,
     OperadorService,
     ProveedorService,
+    AreaService,
   ],
   exports: [
     PeajeService,
@@ -60,6 +66,7 @@ import { ProveedorService } from './services/proveedor.service';
     OperacionesPagoService,
     OperadorService,
     ProveedorService,
+    AreaService,
   ],
 })
 export class ManageModule {}
