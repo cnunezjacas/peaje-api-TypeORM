@@ -25,7 +25,7 @@ export class OperacionesPagoController {
     private readonly operacionesPagoService: OperacionesPagoService,
   ) {}
 
-  @UseGuards(OAuthBearerGuard)
+  //@UseGuards(OAuthBearerGuard)
   @Post()
   @ApiOperation({ summary: 'Registrar una nueva operación de pago' })
   create(
