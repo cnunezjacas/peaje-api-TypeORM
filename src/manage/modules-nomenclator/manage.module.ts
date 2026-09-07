@@ -7,9 +7,9 @@ import { ProvinciaModule } from './provincia/provincia.module';
 
 import { MunicipioModule } from './municipio/municipio.module';
 
-/*import { OrganismoModule } from './organismo/organismo.module';
+import { OrganismoModule } from './organismo/organismo.module';
 
-import { MonedaModule } from './moneda/moneda.module';
+/*import { MonedaModule } from './moneda/moneda.module';
 
 import { ComprobanteModule } from './comprobante/comprobante.module';
 
@@ -27,8 +27,8 @@ import { VehiculoModule } from './vehiculo/vehiculo.module'; */
   imports: [
     ProvinciaModule,
     MunicipioModule,
-    /*OrganismoModule,
-    MonedaModule,
+    OrganismoModule,
+    /*MonedaModule,
     ComprobanteModule,
     Forma_pagoModule,
     BancoModule,
