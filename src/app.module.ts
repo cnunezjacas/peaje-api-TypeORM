@@ -4,7 +4,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+/* Entities */
 import { ManageModule } from './manage/manage.module';
+/* Nomenclator */
+import { NomenclatorModule } from './manage/modules-nomenclator/manage.module';
 
 @Module({
   imports: [
@@ -27,6 +30,7 @@ import { ManageModule } from './manage/manage.module';
     }),
     AuthModule,
     ManageModule,
+    NomenclatorModule,
   ],
   controllers: [AppController],
   providers: [AppService],
