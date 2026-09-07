@@ -9,13 +9,15 @@ import { MunicipioModule } from './municipio/municipio.module';
 
 import { OrganismoModule } from './organismo/organismo.module';
 
+import { BancoModule } from './banco/banco.module';
+
 /*import { MonedaModule } from './moneda/moneda.module';
 
 import { ComprobanteModule } from './comprobante/comprobante.module';
 
 import { Forma_pagoModule } from './formas_pago/formas_pago.module';
 
-import { BancoModule } from './banco/banco.module';
+
 
 import { Tipo_cuentaModule } from './banco/tipo_cuenta.module';
 
@@ -28,10 +30,10 @@ import { VehiculoModule } from './vehiculo/vehiculo.module'; */
     ProvinciaModule,
     MunicipioModule,
     OrganismoModule,
+    BancoModule,
     /*MonedaModule,
     ComprobanteModule,
     Forma_pagoModule,
-    BancoModule,
     Tipo_cuentaModule,
     ExentoModule,
     VehiculoModule, */
