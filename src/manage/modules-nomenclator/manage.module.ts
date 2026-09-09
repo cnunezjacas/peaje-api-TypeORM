@@ -11,9 +11,9 @@ import { TipoCuentaModule } from './tipo-cuenta/tipo-cuenta.module';
 import { MonedaModule } from './moneda/moneda.module';
 import { VehiculoModule } from './vehiculo/vehiculo.module';
 import { FormasDePagoModule } from './formas-pago/formas-pago.module';
+import { ExentoModule } from './exento/exento.module';
 
 /*import { ComprobanteModule } from './comprobante/comprobante.module';
-import { ExentoModule } from './exento/exento.module';
 
  */
 
@@ -27,8 +27,8 @@ import { ExentoModule } from './exento/exento.module';
     MonedaModule,
     VehiculoModule,
     FormasDePagoModule,
-    /*ComprobanteModule,
     ExentoModule,
+    /*ComprobanteModule,
     , */
     // ... etc
   ],
