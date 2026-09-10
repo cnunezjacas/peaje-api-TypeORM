@@ -12,10 +12,7 @@ import { MonedaModule } from './moneda/moneda.module';
 import { VehiculoModule } from './vehiculo/vehiculo.module';
 import { FormasDePagoModule } from './formas-pago/formas-pago.module';
 import { ExentoModule } from './exento/exento.module';
-
-/*import { ComprobanteModule } from './comprobante/comprobante.module';
-
- */
+import { ComprobanteModule } from './comprobante/comprobante.module';
 
 @Module({
   imports: [
@@ -28,9 +25,7 @@ import { ExentoModule } from './exento/exento.module';
     VehiculoModule,
     FormasDePagoModule,
     ExentoModule,
-    /*ComprobanteModule,
-    , */
-    // ... etc
+    ComprobanteModule,
   ],
   controllers: [],
   providers: [],
