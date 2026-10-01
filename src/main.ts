@@ -6,6 +6,12 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: false });
+
+  // Prefijo global para TODAS las rutas
+  app.setGlobalPrefix('api', {
+    exclude: ['/'], // Excluir la ruta raíz si la necesitas
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -13,11 +19,16 @@ async function bootstrap() {
       transform: true,
     }),
   );
-
+  // Puerto extra local 9001
   app.enableCors({
-    origin: ['https://peaje.andariego.cu', 'http://localhost:9000'],
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    origin: [
+      'https://peaje.andariego.cu',
+      'http://localhost:9000',
+      'http://localhost:9001',
+    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true, //Add
   });
 
   const config = new DocumentBuilder()
