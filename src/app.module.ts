@@ -9,6 +9,9 @@ import { ManageModule } from './manage/manage.module';
 /* Nomenclator */
 import { NomenclatorModule } from './manage/modules-nomenclator/manage.module';
 
+/* Store */
+import { StoreModule } from './manage/modules-store/store.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -31,6 +34,7 @@ import { NomenclatorModule } from './manage/modules-nomenclator/manage.module';
     AuthModule,
     ManageModule,
     NomenclatorModule,
+    StoreModule,
   ],
   controllers: [AppController],
   providers: [AppService],
