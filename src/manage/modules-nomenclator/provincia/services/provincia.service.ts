@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Provincia } from '../entities/provincia.entity';
+import { Municipio } from '../../municipio/entities/municipio.entity';
 import { CreateProvinciaDto } from '../dtos/create-provincia.dto';
 /* import { UpdateProvinciaDto } from '../dtos/update-provincia.dto'; */
 import { QueryProvinciaDto } from '../dtos/query-provincia.dto';
@@ -65,7 +66,7 @@ export class ProvinciaService {
 
     if (search) {
       queryBuilder.andWhere(
-        '(LOWER(a.nombre) LIKE LOWER(:search) OR LOWER(a.codigo) LIKE LOWER(:search))',
+        '(LOWER(a.nombre) LIKE LOWER(:search) OR CAST(a.codigo AS TEXT) LIKE :search)',
         { search: `%${search}%` },
       );
     }
@@ -103,8 +104,20 @@ export class ProvinciaService {
 
   async delete(id: string): Promise<boolean> {
     const provincia = await this.findOne(id);
-    provincia.visible = false;
-    const result = await this.provinciaRepository.save(provincia);
+
+    // Soft delete en transacción: provincia y sus municipios activos
+    const result = await this.provinciaRepository.manager.transaction(
+      async (manager) => {
+        await manager.update(
+          Municipio,
+          { provincia_id: provincia.id, visible: true },
+          { visible: false },
+        );
+        provincia.visible = false;
+        return await manager.save(provincia);
+      },
+    );
+
     return !!result;
   }
 }
