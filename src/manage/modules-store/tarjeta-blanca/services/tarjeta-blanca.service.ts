@@ -43,7 +43,8 @@ export class TarjetaBlancaService {
 
     if (deletedTarjeta) {
       // Reactivar la tarjeta eliminada con los nuevos datos
-      deletedTarjeta.descripcion = createTarjetaBlancaDto.descripcion;
+      deletedTarjeta.descripcion =
+        createTarjetaBlancaDto.descripcion ?? deletedTarjeta.descripcion;
       deletedTarjeta.balance = createTarjetaBlancaDto.balance ?? 0;
       deletedTarjeta.sam = createTarjetaBlancaDto.sam ?? false;
       deletedTarjeta.visible = true;
